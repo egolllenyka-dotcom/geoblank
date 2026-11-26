@@ -3230,7 +3230,7 @@
      * - Для классических ключей (`AIza...`): сначала `?key=<key>`, при 401/403 — fallback через `x-goog-api-key` и `Authorization: Bearer`.
      */
     async function callGeminiGenerateContent(apiKey, payload) {
-      const baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+      const baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent';
       const bodyStr = JSON.stringify(payload);
       const trimmedKey = apiKey.trim();
 
