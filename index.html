@@ -689,7 +689,7 @@
             <div>
               <h2 class="text-sm font-bold text-slate-900">Локальное чтение QR-кода и распознавание рукописных ответов</h2>
               <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                QR-код считывается автоматически в браузере без API-ключа. Для распознавания рукописных букв и текста с реальных фото вставьте свой ключ Google AI Studio (<code class="bg-slate-100 px-1 rounded text-slate-700">AQ....</code> или <code class="bg-slate-100 px-1 rounded text-slate-700">AIzaSy...</code>) или запустите демо-проверку.
+                QR-код считывается автоматически в браузере. Загрузите фото Бланка № 1 (и при необходимости Бланка № 2) и нажмите «Распознать и проверить» или запустите демо-проверку.
               </p>
             </div>
           </div>
@@ -715,59 +715,7 @@
           </div>
         </div>
 
-        <!-- Строка настройки собственного ключа Gemini API (поддержка AQ.* и AIzaSy*) -->
-        <div class="pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="space-y-0.5">
-            <div class="flex items-center gap-2 flex-wrap text-xs">
-              <span class="font-bold text-slate-800">Ключ Gemini API (модель gemini-3.8-flash):</span>
-              <span id="api-key-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Не задан (доступен Демо-режим)</span>
-            </div>
-            <p class="text-[11px] text-slate-500">
-              Поддерживаются оба формата ключей Google AI Studio: <code class="bg-slate-100 px-1 rounded text-slate-700">AQ....</code> и <code class="bg-slate-100 px-1 rounded text-slate-700">AIzaSy...</code>. Ключ сохраняется только в вашем браузере.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-            <div class="relative flex-1 lg:w-72 min-w-[200px]">
-              <input
-                id="gemini-api-key-input"
-                type="password"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="Вставьте ключ AQ.... или AIzaSy..."
-                class="w-full pl-3 pr-9 py-2 rounded-xl border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-              <button
-                type="button"
-                id="btn-toggle-api-key"
-                title="Показать / скрыть ключ"
-                class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 transition-colors"
-              >
-                <svg id="eye-icon-show" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                <svg id="eye-icon-hide" class="hidden w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                </svg>
-              </button>
-            </div>
-            <button
-              type="button"
-              id="btn-save-api-key"
-              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white transition-colors shrink-0"
-            >
-              Сохранить
-            </button>
-            <button
-              type="button"
-              id="btn-clear-api-key"
-              class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 transition-colors shrink-0"
-            >
-              Очистить
-            </button>
-          </div>
         </div>
-      </div>
 
       <!-- Баннер несовпадения QR-кодов Бланка № 1 и Бланка № 2 -->
       <div
@@ -1244,13 +1192,20 @@
         <div class="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            id="btn-export-csv"
+            id="btn-export-excel"
             class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition-colors flex items-center gap-2"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            Скачать таблицу в CSV (Excel)
+            Скачать Excel (.xls)
+          </button>
+          <button
+            type="button"
+            id="btn-export-csv"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors flex items-center gap-2"
+          >
+            CSV (UTF-8)
           </button>
           <button
             type="button"
@@ -1426,6 +1381,20 @@
         },
       };
     })();
+
+    
+    // -------------------------------------------------------------------------
+    // СКРЫТАЯ КОНФИГУРАЦИЯ ПРОКСИ И РЕЗЕРВНЫХ МОДЕЛЕЙ
+    // -------------------------------------------------------------------------
+    const EMBEDDED_CONFIG = {
+      workerUrl: 'https://geoblank-api-proxy.egolllenyka.workers.dev',
+      proxyToken: '',
+      directGeminiKey: '',
+      primaryModel: 'gemini-3.8-flash',
+      fallbackModel: 'gemini-3.5-flash-lite',
+      openRouterKey: '',
+      openRouterModel: 'google/gemini-2.0-flash-exp:free',
+    };
 
     const STORAGE_KEYS = {
       VARIANTS: 'geoblank_pro_variants_final_v2',
@@ -2936,49 +2905,7 @@
     // -------------------------------------------------------------------------
     // 9. ВКЛАДКА 2: УПРАВЛЕНИЕ КЛЮЧОМ API (AQ.* И AIza*), ЗАГРУЗКА ФОТО И QR
     // -------------------------------------------------------------------------
-    document.getElementById('btn-toggle-api-key').addEventListener('click', () => {
-      const inp = document.getElementById('gemini-api-key-input');
-      const eyeShow = document.getElementById('eye-icon-show');
-      const eyeHide = document.getElementById('eye-icon-hide');
-      if (inp.type === 'password') {
-        inp.type = 'text';
-        eyeShow.classList.add('hidden');
-        eyeHide.classList.remove('hidden');
-      } else {
-        inp.type = 'password';
-        eyeShow.classList.remove('hidden');
-        eyeHide.classList.add('hidden');
-      }
-    });
-
-    document.getElementById('btn-save-api-key').addEventListener('click', () => {
-      const val = document.getElementById('gemini-api-key-input').value.trim();
-      if (!val) {
-        state.apiKey = '';
-        SafeStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({ apiKey: '' }));
-        updateApiKeyStatusBadge();
-        showToast('Ключ Gemini API очищен', 'info');
-        return;
-      }
-
-      if (!isValidApiKey(val)) {
-        showToast('Ключ должен содержать не менее 20 символов без пробелов (формат AQ.... или AIzaSy...).', 'error');
-        return;
-      }
-
-      state.apiKey = val;
-      SafeStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({ apiKey: val }));
-      updateApiKeyStatusBadge();
-      showToast(`Ключ сохранён (${getApiKeyTypeLabel(val)})`, 'success');
-    });
-
-    document.getElementById('btn-clear-api-key').addEventListener('click', () => {
-      state.apiKey = '';
-      document.getElementById('gemini-api-key-input').value = '';
-      SafeStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({ apiKey: '' }));
-      updateApiKeyStatusBadge();
-      showToast('Ключ API удалён из памяти браузера', 'info');
-    });
+    // Настройки прокси и ключей загружаются из EMBEDDED_CONFIG
 
     function resizeImageFileToDataUrl(file, maxSide = 1600, quality = 0.88) {
       return new Promise((resolve, reject) => {
@@ -3209,10 +3136,10 @@
     });
 
     // -------------------------------------------------------------------------
-    // 10. ВЫЗОВ GEMINI VISION API (ПОДДЕРЖКА КЛЮЧЕЙ AQ.* И AIzaSy*)
+    // 10. ВЫЗОВ GEMINI VISION API ЧЕРЕЗ CLOUDFLARE WORKER + ФОЛБЭК МОДЕЛЕЙ
     // -------------------------------------------------------------------------
-    async function fetchWithBackoff(url, options, maxRetries = 3) {
-      let delay = 1000;
+    async function fetchWithBackoff(url, options, maxRetries = 2) {
+      let delay = 900;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         const response = await fetch(url, options);
         if (response.ok) return response;
@@ -3224,119 +3151,124 @@
       }
     }
 
-    /**
-     * Отправляет запрос в Gemini API с автоматическим подбором способа авторизации:
-     * - Для ключей `AQ.`: сначала `Authorization: Bearer <key>`, при 401/403 — fallback через `x-goog-api-key` и `?key=`.
-     * - Для классических ключей (`AIza...`): сначала `?key=<key>`, при 401/403 — fallback через `x-goog-api-key` и `Authorization: Bearer`.
-     */
-    async function callGeminiGenerateContent(apiKey, payload) {
-      const baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent';
-      const bodyStr = JSON.stringify(payload);
-      const trimmedKey = apiKey.trim();
+    async function callModelViaWorkerOrDirect(modelName, payload) {
+      const workerUrl = (EMBEDDED_CONFIG.workerUrl || '').trim();
+      const proxyToken = (EMBEDDED_CONFIG.proxyToken || '').trim();
+      const directKey = (EMBEDDED_CONFIG.directGeminiKey || state.apiKey || '').trim();
 
-      const strategies = trimmedKey.startsWith('AQ.')
-        ? [
-            {
-              url: baseUrl,
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${trimmedKey}`,
-              },
-            },
-            {
-              url: baseUrl,
-              headers: {
-                'Content-Type': 'application/json',
-                'x-goog-api-key': trimmedKey,
-              },
-            },
-            {
-              url: `${baseUrl}?key=${encodeURIComponent(trimmedKey)}`,
-              headers: {
-                'Content-Type': 'application/json',
-              },
-            },
-          ]
-        : [
-            {
-              url: `${baseUrl}?key=${encodeURIComponent(trimmedKey)}`,
-              headers: {
-                'Content-Type': 'application/json',
-              },
-            },
-            {
-              url: baseUrl,
-              headers: {
-                'Content-Type': 'application/json',
-                'x-goog-api-key': trimmedKey,
-              },
-            },
-            {
-              url: baseUrl,
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${trimmedKey}`,
-              },
-            },
-          ];
+      if (workerUrl) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (proxyToken) headers['x-proxy-token'] = proxyToken;
 
-      let lastErrorMsg = 'Не удалось выполнить запрос к Gemini API';
-
-      for (let i = 0; i < strategies.length; i++) {
-        const strat = strategies[i];
-        const response = await fetchWithBackoff(strat.url, {
+        const resp = await fetchWithBackoff(workerUrl, {
           method: 'POST',
-          headers: strat.headers,
-          body: bodyStr,
+          headers,
+          body: JSON.stringify({ model: modelName, payload }),
         });
 
-        if (response.ok) {
-          return await response.json();
-        }
-
-        let errMsg = response.statusText;
+        const rawText = await resp.text();
+        let data = null;
         try {
-          const errJson = await response.json();
-          if (errJson?.error?.message) errMsg = errJson.error.message;
+          data = JSON.parse(rawText);
         } catch (e) {
-          // Игнорируем ошибку парсинга
+          data = null;
         }
-        lastErrorMsg = `Ошибка Gemini API (${response.status}): ${errMsg}`;
 
-        // Если это не ошибка авторизации (401/403), сразу прекращаем перебор стратегий
-        if (response.status !== 401 && response.status !== 403) {
-          throw new Error(lastErrorMsg);
+        if (!resp.ok) {
+          const msg = data?.error?.message || data?.error || resp.statusText || 'Ошибка прокси';
+          const err = new Error(`Ошибка API (${resp.status}, ${modelName}): ${msg}`);
+          err.status = resp.status;
+          throw err;
         }
+
+        if (data?.error) {
+          const msg = data.error.message || JSON.stringify(data.error);
+          const err = new Error(`Ошибка модели (${modelName}): ${msg}`);
+          err.status = data.error.code || 500;
+          throw err;
+        }
+
+        return data;
       }
 
-      throw new Error(lastErrorMsg);
+      if (!directKey) {
+        throw new Error('Не задан адрес Cloudflare Worker или прямой ключ Gemini API в EMBEDDED_CONFIG.');
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
+      const headers = { 'Content-Type': 'application/json' };
+      if (directKey.startsWith('AQ.')) headers['Authorization'] = `Bearer ${directKey}`;
+      else headers['x-goog-api-key'] = directKey;
+
+      const resp = await fetchWithBackoff(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+      });
+
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const msg = data?.error?.message || resp.statusText;
+        const err = new Error(`Ошибка Gemini API (${resp.status}): ${msg}`);
+        err.status = resp.status;
+        throw err;
+      }
+      return data;
+    }
+
+    async function callOpenRouterFallback(systemInstruction, userPrompt, blank1DataUrl, blank2DataUrl) {
+      const orKey = (EMBEDDED_CONFIG.openRouterKey || '').trim();
+      if (!orKey) return null;
+
+      const contentParts = [
+        { type: 'text', text: userPrompt + '\n\nВерни ответ строго в формате валидного JSON без markdown-обёртки.' },
+        { type: 'image_url', image_url: { url: blank1DataUrl } },
+      ];
+      if (blank2DataUrl) {
+        contentParts.push({ type: 'image_url', image_url: { url: blank2DataUrl } });
+      }
+
+      const resp = await fetchWithBackoff('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${orKey}`,
+        },
+        body: JSON.stringify({
+          model: EMBEDDED_CONFIG.openRouterModel || 'google/gemini-2.0-flash-exp:free',
+          messages: [
+            { role: 'system', content: systemInstruction },
+            { role: 'user', content: contentParts },
+          ],
+          response_format: { type: 'json_object' },
+        }),
+      });
+
+      if (!resp.ok) {
+        const errData = await resp.json().catch(() => ({}));
+        throw new Error(`OpenRouter (${resp.status}): ${errData?.error?.message || resp.statusText}`);
+      }
+
+      const data = await resp.json();
+      const text = data?.choices?.[0]?.message?.content || '';
+      const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      return JSON.parse(cleaned);
     }
 
     function dataUrlToBase64(dataUrl) {
       return dataUrl.split(',')[1];
     }
 
+    function extractJsonFromGeminiResponse(result) {
+      const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!text) return null;
+      const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      return JSON.parse(cleaned);
+    }
+
     async function analyzeBlanksWithGemini() {
       if (!state.blank1DataUrl) {
         showToast('Сначала загрузите или сфотографируйте Бланк ответов № 1', 'warning');
-        return;
-      }
-
-      const keyFromInput = document.getElementById('gemini-api-key-input').value.trim();
-      if (keyFromInput) {
-        if (!isValidApiKey(keyFromInput)) {
-          showToast('Проверьте ключ: он должен содержать не менее 20 символов без пробелов.', 'error');
-          document.getElementById('gemini-api-key-input').focus();
-          return;
-        }
-        state.apiKey = keyFromInput;
-        SafeStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({ apiKey: keyFromInput }));
-        updateApiKeyStatusBadge();
-      }
-
-      if (!state.apiKey) {
-        showToast('Вставьте свой ключ Gemini API (AQ.... или AIzaSy...) или нажмите «Загрузить тестовые фото и проверить (Демо)»', 'warning');
-        document.getElementById('gemini-api-key-input').focus();
         return;
       }
 
@@ -3462,13 +3394,38 @@ ${qrHint}
           },
         };
 
-        const result = await callGeminiGenerateContent(state.apiKey, payload);
-        const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!jsonText) {
-          throw new Error('Модель вернула пустой ответ. Попробуйте переснять бланк при хорошем освещении.');
+        const modelsToTry = [EMBEDDED_CONFIG.primaryModel, EMBEDDED_CONFIG.fallbackModel].filter(Boolean);
+        let parsed = null;
+        let lastErr = null;
+
+        for (let i = 0; i < modelsToTry.length; i++) {
+          const modelName = modelsToTry[i];
+          try {
+            if (i > 0) {
+              btnText.textContent = `Переключаемся на ${modelName}...`;
+            }
+            const result = await callModelViaWorkerOrDirect(modelName, payload);
+            parsed = extractJsonFromGeminiResponse(result);
+            if (parsed) break;
+          } catch (err) {
+            lastErr = err;
+          }
         }
 
-        const parsed = JSON.parse(jsonText);
+        if (!parsed && EMBEDDED_CONFIG.openRouterKey) {
+          btnText.textContent = 'Пробуем резервный OpenRouter...';
+          parsed = await callOpenRouterFallback(
+            systemInstruction,
+            userPrompt,
+            state.blank1DataUrl,
+            state.blank2DataUrl
+          );
+        }
+
+        if (!parsed) {
+          throw lastErr || new Error('Не удалось получить корректный ответ от нейросети.');
+        }
+
         buildCurrentCheckFromAi(parsed);
         renderCheckResults();
         showToast('Бланки успешно распознаны и проверены!', 'success');
@@ -4579,6 +4536,120 @@ ${qrHint}
     document.getElementById('journal-search-input').addEventListener('input', renderJournalTab);
     document.getElementById('journal-variant-filter').addEventListener('change', renderJournalTab);
     document.getElementById('journal-grade-filter').addEventListener('change', renderJournalTab);
+
+    document.getElementById('btn-export-excel').addEventListener('click', () => {
+      if (state.journal.length === 0) {
+        showToast('Журнал пуст — нечего выгружать', 'warning');
+        return;
+      }
+
+      const xmlEsc = (val) =>
+        String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+
+      const headers = [
+        'Дата и время',
+        'ФИО учащегося',
+        'Класс',
+        'Вариант',
+        'Бланк 1 (27 заданий)',
+        'Письменное 1 (№12)',
+        'Письменное 2 (№29)',
+        'Письменное 3 (№30)',
+        'Бланк 2 (итого)',
+        'Первичные баллы',
+        'Макс. баллов',
+        'Оценка',
+        'Примечание',
+      ];
+
+      const headerCells = headers
+        .map((h) => `<Cell ss:StyleID="Header"><Data ss:Type="String">${xmlEsc(h)}</Data></Cell>`)
+        .join('');
+
+      const dataRows = state.journal
+        .map((r) => {
+          const wList = Array.isArray(r.details?.writtenList) ? r.details.writtenList : [];
+          const cells = [
+            { type: 'String', val: r.timestamp },
+            { type: 'String', val: r.studentName },
+            { type: 'String', val: r.studentClass },
+            { type: 'String', val: r.variantCode },
+            { type: 'Number', val: Number(r.b1Score) || 0 },
+            { type: 'Number', val: Number(wList[0]?.score) || 0 },
+            { type: 'Number', val: Number(wList[1]?.score) || 0 },
+            { type: 'Number', val: Number(wList[2]?.score) || 0 },
+            { type: 'Number', val: Number(r.b2Score) || 0 },
+            { type: 'Number', val: Number(r.totalScore) || 0 },
+            { type: 'Number', val: Number(r.totalMax) || 31 },
+            { type: 'Number', val: Number(r.grade) || 2 },
+            { type: 'String', val: r.note || '' },
+          ];
+          return (
+            '<Row>' +
+            cells
+              .map((c) => `<Cell ss:StyleID="Cell"><Data ss:Type="${c.type}">${xmlEsc(c.val)}</Data></Cell>`)
+              .join('') +
+            '</Row>'
+          );
+        })
+        .join('\n');
+
+      const xlsXml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Header">
+   <Font ss:Bold="1" ss:Color="#FFFFFF"/>
+   <Interior ss:Color="#312E81" ss:Pattern="Solid"/>
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>
+  </Style>
+  <Style ss:ID="Cell">
+   <Alignment ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+   </Borders>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="Журнал ГеоБланк">
+  <Table>
+   <Column ss:Width="115"/>
+   <Column ss:Width="170"/>
+   <Column ss:Width="65"/>
+   <Column ss:Width="75"/>
+   <Column ss:Width="95"/>
+   <Column ss:Width="90"/>
+   <Column ss:Width="90"/>
+   <Column ss:Width="90"/>
+   <Column ss:Width="85"/>
+   <Column ss:Width="95"/>
+   <Column ss:Width="80"/>
+   <Column ss:Width="65"/>
+   <Column ss:Width="160"/>
+   <Row ss:Height="28">${headerCells}</Row>
+   ${dataRows}
+  </Table>
+ </Worksheet>
+</Workbook>`;
+
+      const blob = new Blob([xlsXml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `zhurnal_geoblank_${new Date().toISOString().slice(0, 10)}.xls`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Файл Excel (.xls) успешно скачан', 'success');
+    });
 
     document.getElementById('btn-export-csv').addEventListener('click', () => {
       if (state.journal.length === 0) {
