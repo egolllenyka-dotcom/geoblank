@@ -9,6 +9,11 @@
   <!-- Библиотеки генерации и чтения QR-кодов (с автономным ISO-18004 fallback-энкодером в коде) -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <!-- Генерация PDF для режима рабочего стола iPhone -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ГеоБланк PRO" />
   <!-- Шрифт Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,10 +30,15 @@
     };
   </script>
   <style>
-    body {
+ body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
+    }
+
+    button, a, label, select, input {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
     @keyframes fadeSlideUp {
@@ -2613,10 +2623,82 @@
       showToast(`Сформирован пакет на ${state.variants.length} вар. (${state.variants.length * 2} листов А4)`, 'info');
     });
 
-    document.getElementById('btn-print-blanks').addEventListener('click', () => {
-      window.print();
-    });
+    function isIosStandaloneMode() {
+      const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+      return isIos && isStandalone;
+    }
 
+    document.getElementById('btn-print-blanks').addEventListener('click', async () => {
+      // На ПК и в обычном браузере — стандартная печать
+      if (!isIosStandaloneMode()) {
+        window.print();
+        return;
+      }
+
+      // На iPhone с рабочего стола (где window.print заблокирован Apple) — собираем PDF
+      if (typeof window.html2pdf !== 'function') {
+        showToast('Откройте сайт в Safari для печати', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-print-blanks');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Формируем PDF (А4)...';
+
+      const container = document.getElementById('a4-sheets-container');
+      const sheets = container.querySelectorAll('.a4-sheet');
+      const wrappers = container.querySelectorAll('.a4-scale-wrapper');
+
+      try {
+        // Временно убираем мобильное масштабирование, чтобы PDF получился ровно А4
+        sheets.forEach((s) => { s.style.transform = 'none'; });
+        wrappers.forEach((w) => { w.style.height = 'auto'; });
+
+        const code = normalizeAnswerStr(document.getElementById('gen-custom-code').value) || '0101';
+        const filename = `geoblank_var_${code}.pdf`;
+
+        const opt = {
+          margin: 0,
+          filename,
+          image: { type: 'jpeg', quality: 0.95 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['css', 'legacy'] },
+        };
+
+        const pdfBlob = await window.html2pdf().set(opt).from(container).outputPdf('blob');
+        const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
+
+        // Открываем системное меню iPhone (там есть «Напечатать» и «Сохранить в Файлы»)
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({
+            files: [pdfFile],
+            title: `Бланки А4 — Вариант ${code}`,
+          });
+        } else {
+          // Запасной вариант — прямое скачивание PDF
+          const url = URL.createObjectURL(pdfBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Не удалось сформировать PDF: ' + (err.message || ''), 'error');
+        }
+      } finally {
+        applyA4ResponsiveScaling();
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    });
+    
     // -------------------------------------------------------------------------
     // 8. ГЕНЕРАЦИЯ ТЕСТОВЫХ ЗАПОЛНЕННЫХ PNG-БЛАНКОВ С РЕАЛЬНЫМИ QR-КОДАМИ
     // -------------------------------------------------------------------------
