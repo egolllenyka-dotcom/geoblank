@@ -978,12 +978,24 @@
     <section id="tab-keys" class="tab-panel hidden space-y-6">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Ключи вариантов и шкала первичных баллов</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-slate-900">Ключи вариантов и шкала первичных баллов</h2>
+            <span id="cloud-sync-status" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+              Облако: подключение...
+            </span>
+          </div>
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
             Настройте эталонные ответы (несколько допустимых вариантов через «;»), вес заданий и границы первичных баллов для оценок «2», «3», «4», «5».
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="btn-sync-cloud"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors"
+          >
+            Обновить из облака
+          </button>
           <button
             type="button"
             id="btn-new-variant"
@@ -1882,6 +1894,94 @@
       };
     }
 
+    function getAnswersSyncUrl() {
+      const base = (EMBEDDED_CONFIG.workerUrl || '').trim().replace(/\/+$/, '');
+      return base ? `${base}/answers` : '';
+    }
+
+    function getAnswersSyncHeaders(isJson = false) {
+      const headers = {};
+      if (isJson) headers['Content-Type'] = 'application/json';
+      const token = (EMBEDDED_CONFIG.proxyToken || '').trim();
+      if (token) headers['x-proxy-token'] = token;
+      return headers;
+    }
+
+    function setCloudSyncStatus(text, type = 'neutral') {
+      const el = document.getElementById('cloud-sync-status');
+      if (!el) return;
+      const styles = {
+        ok: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+        loading: 'bg-indigo-50 text-indigo-700 border border-indigo-200',
+        error: 'bg-amber-50 text-amber-800 border border-amber-200',
+        neutral: 'bg-slate-100 text-slate-600',
+      };
+      el.className = `px-2 py-0.5 rounded-full text-[11px] font-semibold ${styles[type] || styles.neutral}`;
+      el.textContent = text;
+    }
+
+    async function saveVariantsToCloud() {
+      const syncUrl = getAnswersSyncUrl();
+      if (!syncUrl) return;
+      setCloudSyncStatus('Облако: сохранение...', 'loading');
+      try {
+        const res = await fetch(syncUrl, {
+          method: 'POST',
+          headers: getAnswersSyncHeaders(true),
+          body: JSON.stringify(state.variants),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        setCloudSyncStatus(`Синхронизировано в ${time}`, 'ok');
+      } catch (err) {
+        setCloudSyncStatus('Облако недоступно (сохранено локально)', 'error');
+        showToast('Не удалось отправить ключи в облако — сохранено локально', 'warning');
+      }
+    }
+
+    async function loadVariantsFromCloud(showNotification = false) {
+      const syncUrl = getAnswersSyncUrl();
+      if (!syncUrl) return;
+      setCloudSyncStatus('Облако: загрузка...', 'loading');
+      try {
+        const res = await fetch(syncUrl, {
+          method: 'GET',
+          cache: 'no-store',
+          headers: getAnswersSyncHeaders(false),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const cloudData = await res.json();
+
+        if (Array.isArray(cloudData) && cloudData.length > 0 && cloudData[0].code) {
+          state.variants = cloudData.map(normalizeVariantStructure);
+          if (!state.variants.some((v) => v.code === state.selectedVariantCode)) {
+            state.selectedVariantCode = state.variants[0].code;
+          }
+          saveVariantsToStorage(true);
+          if (state.activeTab === 'generator') renderGeneratorSheets();
+          if (state.activeTab === 'keys') renderKeysTab();
+          if (state.activeTab === 'check' && state.currentCheck) renderCheckResults();
+
+          const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+          setCloudSyncStatus(`Синхронизировано в ${time}`, 'ok');
+          if (showNotification) {
+            showToast(`Загружено вариантов из облака: ${state.variants.length}`, 'success');
+          }
+        } else {
+          // Облако пока пустое — выгружаем туда текущую локальную базу
+          await saveVariantsToCloud();
+          if (showNotification) {
+            showToast('Локальная база ключей выгружена в облако', 'info');
+          }
+        }
+      } catch (err) {
+        setCloudSyncStatus('Офлайн (локальная база)', 'error');
+        if (showNotification) {
+          showToast('Не удалось подключиться к облаку', 'error');
+        }
+      }
+    }
+
     function loadVariants() {
       try {
         const raw = SafeStorage.getItem(STORAGE_KEYS.VARIANTS);
@@ -1898,13 +1998,16 @@
       }
       state.variants = JSON.parse(JSON.stringify(DEFAULT_VARIANTS));
       state.selectedVariantCode = state.variants[0].code;
-      saveVariantsToStorage();
+      saveVariantsToStorage(true);
     }
 
-    function saveVariantsToStorage() {
+    function saveVariantsToStorage(skipCloudSync = false) {
       SafeStorage.setItem(STORAGE_KEYS.VARIANTS, JSON.stringify(state.variants));
       updateBadges();
       syncGeneratorVariantOptions();
+      if (!skipCloudSync) {
+        saveVariantsToCloud();
+      }
     }
 
     function loadJournal() {
@@ -4729,7 +4832,7 @@ ${qrHint}
       });
     });
 
-    // -------------------------------------------------------------------------
+   // -------------------------------------------------------------------------
     // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
     // -------------------------------------------------------------------------
     loadSettings();
@@ -4737,6 +4840,11 @@ ${qrHint}
     loadJournal();
     syncGeneratorVariantOptions();
     renderGeneratorSheets();
-  </script>
+
+    document.getElementById('btn-sync-cloud')?.addEventListener('click', () => {
+      loadVariantsFromCloud(true);
+    });
+    loadVariantsFromCloud(false);
+    </script>
 </body>
 </html>
